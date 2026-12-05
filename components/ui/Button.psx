@@ -1,0 +1,38 @@
+
+"""Reusable button component."""
+
+from nextpy.psx import component
+
+
+@component
+def Button(props=None):
+    props = props or {}
+    variant = props.get("variant", "primary")
+    children = props.get("children", "Button")
+    class_name = props.get("className", "")
+
+    variants = {
+        "primary": "bg-blue-600 text-white hover:bg-blue-700",
+        "secondary": "bg-gray-200 text-gray-900 hover:bg-gray-300",
+        "success": "bg-green-600 text-white hover:bg-green-700",
+        "danger": "bg-red-600 text-white hover:bg-red-700",
+    }
+    variant_class = variants.get(variant, variants["primary"])
+    class_attr = (
+        "px-6 py-3 rounded-lg font-medium transition-all duration-200 "
+        f"transform hover:scale-105 {variant_class} {class_name}"
+    )
+
+    return (
+        <button
+            class={class_attr}
+            id={props.get("id")}
+            disabled={props.get("disabled", False)}
+            onclick={props.get("onClick", "")}
+        >
+            {children}
+        </button>
+    )
+
+
+default = Button
