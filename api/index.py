@@ -10,10 +10,15 @@ Notes for serverless deployments:
   * Build Tailwind before deploying: ``npm install && npm run build:tailwind``.
 """
 
+import os
 import sys
 from pathlib import Path
 
-# Make the project root importable regardless of the function's cwd.
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+# Make the project root importable regardless of the function's cwd, and
+# anchor cwd there too — the router, uploads, static files and SQLite all
+# resolve relative paths from the working directory.
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(_PROJECT_ROOT))
+os.chdir(_PROJECT_ROOT)
 
 from main import app  # noqa: F401,E402

@@ -11,6 +11,12 @@ _framework_dir = Path(__file__).parent / ".nextpy_framework"
 if _framework_dir.exists():
     sys.path.insert(0, str(_framework_dir))
 
+# Anchor the working directory to the project root. Serverless platforms
+# (Vercel, etc.) may run the function from a different cwd, and the router,
+# uploads, static files and SQLite all resolve relative paths from cwd.
+_PROJECT_ROOT = Path(__file__).resolve().parent
+os.chdir(_PROJECT_ROOT)
+
 import nextpy as nx
 from nextpy.admin import AdminSite
 from nextpy.config import settings
@@ -30,10 +36,10 @@ admin_site.register(User)
 
 # Define the app instance cleanly so Uvicorn can import it
 app = nx.create_app(
-    pages_dir="pages",
-    templates_dir="templates",
-    public_dir="public",
-    out_dir="out",
+    pages_dir=str(_PROJECT_ROOT / "pages"),
+    templates_dir=str(_PROJECT_ROOT / "templates"),
+    public_dir=str(_PROJECT_ROOT / "public"),
+    out_dir=str(_PROJECT_ROOT / "out"),
     debug=settings["debug"],
     admin_site=admin_site,
 )
