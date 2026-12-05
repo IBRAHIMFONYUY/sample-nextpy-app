@@ -22,18 +22,3 @@ sys.path.insert(0, str(_PROJECT_ROOT))
 os.chdir(_PROJECT_ROOT)
 
 from main import app  # noqa: F401,E402
-
-# --- Temporary diagnostic: proves whether THIS file is the served entrypoint ---
-from fastapi.routing import APIRoute
-
-def _ping():
-    import main as _m
-    return {
-        "pong": True,
-        "entrypoint": "api/index.py",
-        "main_file": str(Path(_m.__file__).resolve()),
-        "main_has_debug": "__nextpy_debug" in Path(_m.__file__).read_text(),
-    }
-
-app.router.routes.insert(0, APIRoute("/__ping", _ping, methods=["GET"]))
-# --- end diagnostic ---
