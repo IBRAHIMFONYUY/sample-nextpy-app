@@ -49,6 +49,31 @@ app = nx.create_app(
 # nextpy.db normalizes SQLite URLs itself — pass the configured URL through.
 init_db(settings["database_url"])
 
+# --- Temporary deployment diagnostic (remove after debugging) ---
+def _nextpy_debug():
+    import json
+    pages = _PROJECT_ROOT / "pages"
+    info = {
+        "cwd": os.getcwd(),
+        "project_root": str(_PROJECT_ROOT),
+        "pages_exists": pages.exists(),
+        "pages_py_files": len(list(pages.rglob("*.py"))) if pages.exists() else -1,
+        "framework_file": str(Path(nx.__file__).resolve()) if hasattr(nx, "__file__") else "?",
+    }
+    try:
+        from nextpy.core.component_router import ComponentRouter
+        r = ComponentRouter(str(pages), str(_PROJECT_ROOT / "templates"))
+        r.scan_pages()
+        info["scanned_routes"] = len(getattr(r, "routes", []))
+        info["scanned_paths"] = [getattr(rt, "path", "?") for rt in getattr(r, "routes", [])][:25]
+    except Exception as e:
+        info["scan_error"] = f"{type(e).__name__}: {e}"
+    return info
+
+from fastapi.routing import APIRoute
+app.router.routes.insert(0, APIRoute("/__nextpy_debug", _nextpy_debug, methods=["GET"]))
+# --- end diagnostic ---
+
 if __name__ == "__main__":
     import uvicorn
 
