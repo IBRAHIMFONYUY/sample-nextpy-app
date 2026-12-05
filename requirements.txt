@@ -17,7 +17,7 @@ pillow>=10.0.0
 markdown>=3.5.0
 
 # The NextPy framework itself (published on PyPI).
-nextpy-framework>=5.3.3
+nextpy-framework>=5.3.4
 
 # PSX Language Server Dependencies (optional)
 pygls>=0.12.0
