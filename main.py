@@ -50,12 +50,28 @@ app = nx.create_app(
 init_db(settings["database_url"])
 
 if __name__ == "__main__":
+    import threading
+    import webbrowser
+
     import uvicorn
+    from nextpy.server.dev import dev_uvicorn_kwargs
+
+    if settings["development"]:
+        def _open_browser():
+            import time
+            time.sleep(1.5)
+            webbrowser.open(f"http://localhost:{settings['port']}")
+
+        threading.Thread(target=_open_browser, daemon=True).start()
 
     uvicorn.run(
         "main:app",
-        host=settings["host"],
-        port=settings["port"],
-        reload=settings["development"],
+        **dev_uvicorn_kwargs(
+            _PROJECT_ROOT,
+            host=settings["host"],
+            port=settings["port"],
+            reload=settings["development"],
+            app_dir=str(_PROJECT_ROOT),
+        ),
     )
 
